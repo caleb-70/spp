@@ -1,0 +1,321 @@
+<?php
+    include('koneksi.php');
+    
+    // Cek session
+    if (session_status() == PHP_SESSION_NONE) {
+        session_start();
+    }
+    
+    // Ambil ID petugas dari session
+    $username = $_SESSION['username'];
+    $query_petugas = mysqli_query($koneksi, "SELECT id_petugas FROM petugas WHERE username='$username'");
+    $data_petugas = mysqli_fetch_array($query_petugas);
+    $id_petugas_login = $data_petugas['id_petugas'];
+    
+    include('admin/includes/sidebar.php');
+?>
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container-fluid" style="padding: 20px;">
+    <!-- Form Transaksi -->
+    <div class="card" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: none; margin-bottom: 20px;">
+        <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px 12px 0 0;">
+            <h4 style="margin: 0;"><i class="fas fa-money-check-alt"></i> Transaksi Pembayaran SPP</h4>
+        </div>
+        <div class="card-body">
+            <form action="proses_transaksi.php" method="post">
+                <input type="hidden" name="id_petugas" value="<?php echo $id_petugas_login; ?>">
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><strong>NISN Siswa</strong></label>
+                            <input type="text" class="form-control" name="nisn" id="nisn" list="siswa-list" placeholder="Ketik NISN atau Nama Siswa..." required autocomplete="off">
+                            <datalist id="siswa-list">
+                                <?php
+                                $query_siswa = mysqli_query($koneksi, "SELECT s.nisn, s.nama, k.nama_kelas 
+                                                                       FROM siswa s 
+                                                                       JOIN kelas k ON s.id_kelas = k.id_kelas 
+                                                                       ORDER BY s.nama ASC");
+                                while($siswa = mysqli_fetch_array($query_siswa)){
+                                    echo "<option value='{$siswa['nisn']}'>{$siswa['nisn']} - {$siswa['nama']} ({$siswa['nama_kelas']})</option>";
+                                }
+                                ?>
+                            </datalist>
+                            <small class="text-muted">Ketik untuk mencari siswa berdasarkan NISN atau nama</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><strong>Tanggal Bayar</strong> <span class="text-danger">*</span></label>
+                            <input type="date" name="tgl_bayar" id="tgl_bayar" class="form-control" required>
+                            <small class="text-muted">Tanggal pembayaran harus sesuai dengan bulan yang dibayar</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label><strong>Bulan Dibayar</strong></label>
+                            <select class="form-control" name="bulan_dibayar" required>
+                                <option value="">-- Pilih Bulan --</option>
+                                <option value="januari">Januari</option>
+                                <option value="februari">Februari</option>
+                                <option value="maret">Maret</option>
+                                <option value="april">April</option>
+                                <option value="mei">Mei</option>
+                                <option value="juni">Juni</option>
+                                <option value="juli">Juli</option>
+                                <option value="agustus">Agustus</option>
+                                <option value="september">September</option>
+                                <option value="oktober">Oktober</option>
+                                <option value="november">November</option>
+                                <option value="desember">Desember</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label><strong>Tahun Dibayar</strong></label>
+                            <select class="form-control" name="tahun_dibayar" required>
+                                <option value="">-- Pilih Tahun --</option>
+                                <?php
+                                // Ambil tahun dari tabel SPP yang sudah diinput
+                                $query_tahun = mysqli_query($koneksi, "SELECT DISTINCT tahun FROM spp ORDER BY tahun DESC");
+                                $current_year = date('Y');
+                                while($tahun = mysqli_fetch_array($query_tahun)){
+                                    $selected = ($tahun['tahun'] == $current_year) ? 'selected' : '';
+                                    echo "<option value='{$tahun['tahun']}' $selected>{$tahun['tahun']}</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label><strong>Jumlah Bayar</strong></label>
+                            <input type="number" name="jumlah_bayar" id="jumlah_bayar" class="form-control" placeholder="Nominal" required>
+                            <small class="text-muted">Akan terisi otomatis setelah pilih siswa</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <input type="hidden" name="id_spp" id="id_spp">
+                
+                <div class="alert alert-info" style="border-radius: 8px;">
+                    <i class="fas fa-info-circle"></i> <strong>Petunjuk:</strong> Pilih siswa terlebih dahulu, nominal SPP akan terisi otomatis sesuai data siswa.
+                </div>
+                
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success btn-lg" style="border-radius: 8px; padding: 12px 50px;">
+                        <i class="fas fa-check"></i> Proses Pembayaran
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cari Data Siswa -->
+    <div class="card" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: none; margin-bottom: 20px;">
+        <div class="card-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; border-radius: 12px 12px 0 0;">
+            <h4 style="margin: 0;"><i class="fas fa-search"></i> Cari Data Pembayaran Siswa</h4>
+        </div>
+        <div class="card-body">
+            <form action="" method="get">
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" name="nisn" list="search-siswa-list" placeholder="Ketik NISN atau Nama Siswa..." value="<?php echo isset($_GET['nisn']) ? $_GET['nisn'] : ''; ?>" autocomplete="off">
+                        <datalist id="search-siswa-list">
+                            <?php
+                            $query_siswa2 = mysqli_query($koneksi, "SELECT s.nisn, s.nama, k.nama_kelas 
+                                                                    FROM siswa s 
+                                                                    JOIN kelas k ON s.id_kelas = k.id_kelas 
+                                                                    ORDER BY s.nama ASC");
+                            while($siswa = mysqli_fetch_array($query_siswa2)){
+                                echo "<option value='{$siswa['nisn']}'>{$siswa['nisn']} - {$siswa['nama']} ({$siswa['nama_kelas']})</option>";
+                            }
+                            ?>
+                        </datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-primary btn-block" type="submit" name="cari" style="border-radius: 8px;">
+                            <i class="fas fa-search"></i> Cari
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <?php 
+    if (isset($_GET['nisn']) && $_GET['nisn']!='') {
+        $query = mysqli_query($koneksi, "SELECT s.*, k.nama_kelas, sp.nominal, sp.tahun 
+                                         FROM siswa s 
+                                         LEFT JOIN kelas k ON s.id_kelas = k.id_kelas
+                                         LEFT JOIN spp sp ON s.id_spp = sp.id_spp
+                                         WHERE s.nisn='$_GET[nisn]'");
+        $data = mysqli_fetch_array($query);
+        
+        if($data){
+    ?>
+
+    <!-- Data Siswa -->
+    <div class="card" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: none; margin-bottom: 20px;">
+        <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border-radius: 12px 12px 0 0;">
+            <h4 style="margin: 0;"><i class="fas fa-user"></i> Data Siswa</h4>
+        </div>
+        <div class="card-body">
+            <table class="table table-borderless">
+                <tr>
+                    <td width="200"><strong>NISN</strong></td>
+                    <td>: <?php echo $data['nisn']; ?></td>
+                    <td width="200"><strong>Nama Siswa</strong></td>
+                    <td>: <?php echo $data['nama']; ?></td>
+                </tr>
+                <tr>
+                    <td><strong>Kelas</strong></td>
+                    <td>: <?php echo $data['nama_kelas']; ?></td>
+                    <td><strong>SPP Per Bulan</strong></td>
+                    <td>: Rp <?php echo number_format($data['nominal'], 0, ',', '.'); ?></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- History Pembayaran -->
+    <div class="card" style="border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: none;">
+        <div class="card-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border-radius: 12px 12px 0 0;">
+            <h4 style="margin: 0;"><i class="fas fa-history"></i> History Pembayaran SPP</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead style="background: #f8f9fa;">
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal Bayar</th>
+                            <th>Bulan</th>
+                            <th>Tahun</th>
+                            <th>Jumlah</th>
+                            <th>Petugas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php 
+                        $query_bayar = mysqli_query($koneksi,"SELECT p.*, pt.nama_petugas 
+                                                              FROM pembayaran p
+                                                              LEFT JOIN petugas pt ON p.id_petugas = pt.id_petugas
+                                                              WHERE p.nisn='$data[nisn]' 
+                                                              ORDER BY p.tgl_bayar DESC");
+                        
+                        if(mysqli_num_rows($query_bayar) > 0){
+                            $no = 1;
+                            while ($row = mysqli_fetch_array($query_bayar)) {
+                                echo "<tr>
+                                        <td>$no</td>
+                                        <td>" . date('d/m/Y', strtotime($row['tgl_bayar'])) . "</td>
+                                        <td>" . ucfirst($row['bulan_dibayar']) . "</td>
+                                        <td>{$row['tahun_dibayar']}</td>
+                                        <td><strong>Rp " . number_format($row['jumlah_bayar'], 0, ',', '.') . "</strong></td>
+                                        <td>{$row['nama_petugas']}</td>
+                                    </tr>";
+                                $no++;
+                            }
+                        } else {
+                            echo "<tr><td colspan='6' class='text-center'>Belum ada history pembayaran</td></tr>";
+                        }
+                        ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <?php 
+        } else {
+            echo '<div class="alert alert-danger" style="border-radius: 8px;">Data siswa tidak ditemukan!</div>';
+        }
+    }
+    ?>
+</div>
+
+<script>
+// Event listener untuk auto-load data siswa saat NISN diinput
+document.getElementById('nisn').addEventListener('input', function() {
+    var nisn = this.value;
+    // Cek apakah input adalah NISN yang valid (10-11 digit)
+    if(nisn.length >= 10) {
+        loadSiswaData();
+    }
+});
+
+document.getElementById('nisn').addEventListener('change', function() {
+    loadSiswaData();
+});
+
+function loadSiswaData() {
+    var nisn = document.getElementById('nisn').value;
+    if(nisn) {
+        // AJAX untuk load data siswa
+        fetch('get_siswa_data.php?nisn=' + nisn)
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    document.getElementById('jumlah_bayar').value = data.nominal;
+                    document.getElementById('id_spp').value = data.id_spp;
+                }
+            });
+    }
+}
+
+// Validasi bulan tanggal bayar harus sama dengan bulan dibayar
+document.querySelector('form').addEventListener('submit', function(e) {
+    var tglBayar = document.getElementById('tgl_bayar').value;
+    var bulanDibayar = document.querySelector('select[name="bulan_dibayar"]').value;
+    
+    if(!tglBayar) {
+        e.preventDefault();
+        alert('Tanggal Bayar harus diisi!');
+        return false;
+    }
+    
+    if(!bulanDibayar) {
+        e.preventDefault();
+        alert('Bulan Dibayar harus dipilih!');
+        return false;
+    }
+    
+    // Ambil bulan dari tanggal bayar (1-12)
+    var tglBayarObj = new Date(tglBayar);
+    var bulanTglBayar = tglBayarObj.getMonth() + 1; // getMonth() returns 0-11
+    
+    // Mapping bulan dibayar ke angka
+    var bulanMap = {
+        'januari': 1, 'februari': 2, 'maret': 3, 'april': 4,
+        'mei': 5, 'juni': 6, 'juli': 7, 'agustus': 8,
+        'september': 9, 'oktober': 10, 'november': 11, 'desember': 12
+    };
+    
+    var bulanDibayarAngka = bulanMap[bulanDibayar.toLowerCase()];
+    
+    // Validasi bulan harus sama
+    if(bulanTglBayar !== bulanDibayarAngka) {
+        e.preventDefault();
+        
+        var namaBulanTglBayar = Object.keys(bulanMap).find(key => bulanMap[key] === bulanTglBayar);
+        
+        alert('VALIDASI GAGAL!\n\n' +
+              'Bulan di Tanggal Bayar (' + namaBulanTglBayar.toUpperCase() + ') tidak sesuai dengan Bulan Dibayar (' + bulanDibayar.toUpperCase() + ').\n\n' +
+              'Tanggal Bayar harus di bulan yang sama dengan Bulan Dibayar.\n\n' +
+              'Contoh: Jika Bulan Dibayar = Februari, maka Tanggal Bayar harus di bulan Februari (01/02/2026 - 28/02/2026)');
+        return false;
+    }
+    
+    return true;
+});
+</script>
+
+<?php include('admin/includes/footer.php'); ?>

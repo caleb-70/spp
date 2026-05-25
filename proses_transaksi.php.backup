@@ -1,0 +1,78 @@
+<?php
+// memanggil file koneksi.php untuk melakukan koneksi database
+include 'koneksi.php';
+
+// membuat variabel untuk menampung data dari form
+$id_petugas    = mysqli_real_escape_string($koneksi, $_POST['id_petugas']);
+$nisn          = mysqli_real_escape_string($koneksi, $_POST['nisn']);
+$tgl_bayar     = mysqli_real_escape_string($koneksi, $_POST['tgl_bayar']);
+$bulan_dibayar = mysqli_real_escape_string($koneksi, $_POST['bulan_dibayar']);
+$tahun_dibayar = mysqli_real_escape_string($koneksi, $_POST['tahun_dibayar']);
+$id_spp        = mysqli_real_escape_string($koneksi, $_POST['id_spp']);
+$jumlah_bayar  = mysqli_real_escape_string($koneksi, $_POST['jumlah_bayar']);
+
+// Validasi input tidak boleh kosong
+if(empty($id_petugas) || $id_petugas == 0){
+    echo "<script>alert('ID Petugas tidak boleh kosong!');window.location='transaksi.php';</script>";
+    exit();
+}
+
+if(empty($nisn) || empty($tgl_bayar) || empty($bulan_dibayar) || empty($tahun_dibayar) || empty($id_spp) || empty($jumlah_bayar)){
+    echo "<script>alert('Semua field harus diisi!');window.location='transaksi.php';</script>";
+    exit();
+}
+
+// VALIDASI BULAN: Bulan di tgl_bayar harus sama dengan bulan_dibayar
+$bulan_dari_tgl_bayar = date('n', strtotime($tgl_bayar)); // 1-12
+
+$bulan_map = array(
+    'januari' => 1, 'februari' => 2, 'maret' => 3, 'april' => 4,
+    'mei' => 5, 'juni' => 6, 'juli' => 7, 'agustus' => 8,
+    'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12
+);
+
+$bulan_dibayar_angka = $bulan_map[strtolower($bulan_dibayar)];
+
+if($bulan_dari_tgl_bayar != $bulan_dibayar_angka) {
+    $nama_bulan_tgl_bayar = array_search($bulan_dari_tgl_bayar, $bulan_map);
+    
+    echo "<script>
+            alert('VALIDASI GAGAL!\\n\\nBulan di Tanggal Bayar (".strtoupper($nama_bulan_tgl_bayar).") tidak sesuai dengan Bulan Dibayar (".strtoupper($bulan_dibayar).").\\n\\nTanggal Bayar harus di bulan yang sama dengan Bulan Dibayar.');
+            window.location='transaksi.php';
+          </script>";
+    exit();
+}
+
+// CEK DUPLIKASI: Cek apakah siswa sudah bayar untuk bulan dan tahun yang sama
+$query_cek = "SELECT * FROM pembayaran 
+              WHERE nisn='$nisn' 
+              AND bulan_dibayar='$bulan_dibayar' 
+              AND tahun_dibayar='$tahun_dibayar'";
+$result_cek = mysqli_query($koneksi, $query_cek);
+
+if(mysqli_num_rows($result_cek) > 0) {
+    // Ambil data pembayaran yang sudah ada
+    $data_bayar = mysqli_fetch_assoc($result_cek);
+    $tgl_bayar_lama = date('d/m/Y', strtotime($data_bayar['tgl_bayar']));
+    
+    echo "<script>
+            alert('Pembayaran DUPLIKAT!\\n\\nSiswa dengan NISN $nisn sudah membayar untuk:\\nBulan: $bulan_dibayar\\nTahun: $tahun_dibayar\\nTanggal Bayar: $tgl_bayar_lama\\n\\nSilakan pilih bulan yang berbeda.');
+            window.location='transaksi.php';
+          </script>";
+    exit();
+}
+
+// Insert pembayaran dengan sumber_dana default tunai dan created_at otomatis
+$query = "INSERT INTO pembayaran (id_petugas, nisn, tgl_bayar, bulan_dibayar, tahun_dibayar, id_spp, jumlah_bayar, sumber_dana, created_at) 
+          VALUES ('$id_petugas', '$nisn', '$tgl_bayar', '$bulan_dibayar', '$tahun_dibayar', '$id_spp', '$jumlah_bayar', 'tunai', NOW())";
+$result = mysqli_query($koneksi, $query);
+
+// periksa query apakah ada error
+if(!$result){
+    die ("Query gagal dijalankan: ".mysqli_errno($koneksi).
+         " - ".mysqli_error($koneksi));
+} else {
+    //tampil alert dan akan redirect ke halaman transaksi.php
+    echo "<script>alert('Pembayaran berhasil dicatat!\\n\\nNISN: $nisn\\nBulan: $bulan_dibayar\\nTahun: $tahun_dibayar\\nJumlah: Rp ".number_format($jumlah_bayar, 0, ',', '.')."');window.location='transaksi.php';</script>";
+}
+?>

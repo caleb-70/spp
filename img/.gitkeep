@@ -1,0 +1,8 @@
+# Folder untuk menyimpan gambar/image
+
+## File yang bisa disimpan di sini:
+- logo-sekolah.png (Logo SMP Fatahillah untuk sidebar)
+- Gambar lainnya yang dibutuhkan aplikasi
+
+## Catatan:
+File .gitkeep ini hanya untuk memastikan folder img tetap ada di git repository.

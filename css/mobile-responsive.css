@@ -1,0 +1,447 @@
+/* Mobile Responsive CSS - Optimized for 390x844 */
+
+/* Base Mobile Styles */
+@media only screen and (max-width: 768px) {
+    
+    /* General Layout */
+    body {
+        font-size: 14px;
+    }
+    
+    .main-content {
+        padding: 10px !important;
+        margin-left: 0 !important;
+    }
+    
+    .section {
+        padding: 0 !important;
+    }
+    
+    .section-header {
+        padding: 15px 10px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+    
+    .section-header h1 {
+        font-size: 20px !important;
+        margin-bottom: 10px;
+    }
+    
+    .section-header-breadcrumb {
+        margin-top: 10px;
+        font-size: 12px;
+    }
+    
+    /* Cards */
+    .card {
+        margin-bottom: 15px;
+        border-radius: 8px;
+    }
+    
+    .card-header {
+        padding: 12px 15px !important;
+    }
+    
+    .card-header h4 {
+        font-size: 16px !important;
+        margin-bottom: 0;
+    }
+    
+    .card-body {
+        padding: 15px !important;
+    }
+    
+    /* Tables */
+    .table {
+        font-size: 12px;
+        margin-bottom: 0;
+    }
+    
+    .table thead th {
+        padding: 8px 5px !important;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    
+    .table tbody td {
+        padding: 8px 5px !important;
+        font-size: 12px;
+    }
+    
+    .table-borderless td {
+        padding: 8px 5px !important;
+        font-size: 13px;
+        border: none !important;
+    }
+    
+    .table-borderless td:first-child {
+        width: 100px;
+        font-weight: 600;
+    }
+    
+    /* Make tables scrollable horizontally */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Buttons */
+    .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+    
+    .btn-sm {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+    
+    .btn-lg {
+        padding: 12px 20px;
+        font-size: 14px;
+    }
+    
+    .btn-block {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .btn i {
+        font-size: 12px;
+    }
+    
+    /* Forms */
+    .form-control {
+        font-size: 14px;
+        padding: 10px;
+    }
+    
+    .input-group-text {
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+    
+    /* Alerts */
+    .alert {
+        font-size: 13px;
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .alert ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+    }
+    
+    .alert li {
+        font-size: 12px;
+    }
+    
+    /* Badges */
+    .badge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+    
+    /* Sidebar */
+    .main-sidebar {
+        width: 250px !important;
+    }
+    
+    .sidebar-menu li a {
+        font-size: 14px;
+        padding: 12px 20px;
+    }
+    
+    /* Navbar */
+    .navbar {
+        padding: 10px 15px;
+    }
+    
+    .navbar-nav {
+        flex-direction: row;
+    }
+    
+    .navbar .dropdown-toggle {
+        font-size: 13px;
+    }
+    
+    /* Row & Columns */
+    .row {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+    
+    [class*="col-"] {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    
+    /* Hide columns on mobile */
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+/* Specific for 390px width (iPhone 12/13/14 Pro) */
+@media only screen and (max-width: 390px) {
+    
+    .section-header h1 {
+        font-size: 18px !important;
+    }
+    
+    .card-header h4 {
+        font-size: 15px !important;
+    }
+    
+    .table {
+        font-size: 11px;
+    }
+    
+    .table thead th,
+    .table tbody td {
+        padding: 6px 3px !important;
+        font-size: 10px;
+    }
+    
+    .btn {
+        font-size: 12px;
+        padding: 7px 10px;
+    }
+    
+    .badge {
+        font-size: 9px;
+        padding: 3px 6px;
+    }
+}
+
+/* History Page Mobile Styles */
+@media only screen and (max-width: 768px) {
+    
+    /* Data Siswa Table */
+    .table-borderless td {
+        padding: 8px 0 !important;
+        font-size: 13px;
+    }
+    
+    .table-borderless td:first-child {
+        width: 100px;
+        font-weight: 600;
+    }
+    
+    /* Tagihan Cards */
+    .card.bg-warning,
+    .card.bg-success {
+        margin-bottom: 15px;
+    }
+    
+    /* Tagihan Table - Compact */
+    .table-striped td {
+        word-wrap: break-word;
+    }
+    
+    /* Button Bayar Sekarang */
+    .table .btn-primary {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+}
+
+/* Payment Method Selection Mobile */
+@media only screen and (max-width: 768px) {
+    
+    .payment-method {
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+    }
+    
+    .payment-method label {
+        font-size: 14px;
+        display: flex;
+        align-items: flex-start;
+    }
+    
+    .payment-method strong {
+        font-size: 14px;
+    }
+    
+    .payment-method p {
+        font-size: 12px;
+        margin-left: 35px !important;
+        margin-top: 5px;
+    }
+    
+    .payment-icon {
+        font-size: 20px !important;
+        margin-right: 8px !important;
+    }
+    
+    .payment-method input[type="radio"] {
+        margin-right: 8px;
+        margin-top: 2px;
+    }
+}
+
+/* Konfirmasi Pembayaran Mobile */
+@media only screen and (max-width: 768px) {
+    
+    .success-animation {
+        padding: 20px 10px;
+    }
+    
+    .success-icon,
+    .pending-icon {
+        font-size: 60px !important;
+    }
+    
+    .success-animation h2 {
+        font-size: 20px;
+        margin-top: 15px !important;
+    }
+    
+    .success-animation p {
+        font-size: 13px;
+    }
+    
+    .payment-detail {
+        padding: 15px;
+        margin: 15px 0;
+    }
+    
+    .payment-detail h5 {
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .payment-detail table td {
+        font-size: 13px;
+        padding: 6px 0 !important;
+    }
+    
+    .payment-detail table td:first-child {
+        width: 120px;
+    }
+    
+    /* Buttons di konfirmasi */
+    .text-center .btn {
+        margin: 5px 0;
+        width: 100%;
+    }
+}
+
+/* Konfirmasi Petugas Mobile */
+@media only screen and (max-width: 768px) {
+    
+    /* Compact table */
+    .table .badge {
+        display: block;
+        margin: 2px 0;
+        font-size: 9px;
+        word-break: break-all;
+    }
+    
+    /* Stack action buttons */
+    .table td:last-child {
+        white-space: nowrap;
+    }
+    
+    .table .btn-sm {
+        padding: 4px 6px;
+        font-size: 10px;
+        margin: 2px 0;
+        display: inline-block;
+    }
+    
+    .table .btn-sm i {
+        font-size: 10px;
+    }
+}
+
+/* Utility Classes for Mobile */
+@media only screen and (max-width: 768px) {
+    
+    .mobile-hide {
+        display: none !important;
+    }
+    
+    .mobile-show {
+        display: block !important;
+    }
+    
+    .mobile-text-center {
+        text-align: center !important;
+    }
+    
+    .mobile-mb-2 {
+        margin-bottom: 10px !important;
+    }
+    
+    .mobile-mt-2 {
+        margin-top: 10px !important;
+    }
+    
+    .mobile-full-width {
+        width: 100% !important;
+    }
+}
+
+/* Landscape Mode (844x390) */
+@media only screen and (max-width: 844px) and (orientation: landscape) {
+    
+    .section-header {
+        padding: 10px !important;
+    }
+    
+    .section-header h1 {
+        font-size: 18px !important;
+    }
+    
+    .card-body {
+        padding: 12px !important;
+    }
+    
+    .success-animation {
+        padding: 15px;
+    }
+    
+    .success-icon,
+    .pending-icon {
+        font-size: 50px !important;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .main-sidebar,
+    .section-header-breadcrumb,
+    .btn,
+    .alert,
+    .card-header-form {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: none;
+        page-break-inside: avoid;
+    }
+    
+    .payment-detail {
+        border: 1px solid #ddd;
+    }
+}
+
+/* Dark Mode Support (Optional) */
+@media (prefers-color-scheme: dark) {
+    /* Add dark mode styles here if needed */
+}
+
